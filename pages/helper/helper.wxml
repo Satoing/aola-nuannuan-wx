@@ -1,0 +1,333 @@
+<!-- 竖屏布局：侧边栏 + 主内容区 -->
+<view class="container" style="background:{{themeColors.bg}};">
+
+  <!-- 侧边栏遮罩 -->
+  <view class="sidebar-mask {{sidebarOpen ? 'show' : ''}}" bindtap="onCloseSidebar"></view>
+
+  <!-- 侧边栏 -->
+  <view class="sidebar {{sidebarOpen ? 'open' : ''}}" style="padding-top:{{statusBarHeight}}px;background:{{themeColors.panel}};box-shadow:4rpx 0 24rpx {{themeColors.shadow}};">
+    <view class="sidebar-header" style="height:{{navBarHeight}}px;">
+      <text class="sidebar-title" style="color:{{themeColors.text}};">奥拉星小助手</text>
+    </view>
+    <view class="sidebar-menu">
+      <view class="sidebar-item {{currentTab === 'packet' ? 'active' : ''}}" style="color:{{currentTab === 'packet' ? themeColors.primary : themeColors.text}};{{currentTab === 'packet' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onSwitchTab" data-tab="packet">
+        <text class="sidebar-icon">📦</text>
+        <text class="sidebar-item-text">发包</text>
+      </view>
+      <view class="sidebar-item {{currentTab === 'accounts' ? 'active' : ''}}" style="color:{{currentTab === 'accounts' ? themeColors.primary : themeColors.text}};{{currentTab === 'accounts' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onSwitchTab" data-tab="accounts">
+        <text class="sidebar-icon">👤</text>
+        <text class="sidebar-item-text">账号管理</text>
+      </view>
+    </view>
+    <view class="sidebar-bottom">
+      <view class="sidebar-item exit-item" style="color:#e74c3c;" bindtap="onExitHelper">
+        <text class="sidebar-icon">🚪</text>
+        <text class="sidebar-item-text">退出</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义导航栏 (Material Design AppBar) -->
+  <view class="app-bar" style="padding-top:{{statusBarHeight}}px;background:linear-gradient(135deg, {{themeColors.primary}}, {{themeColors.primaryDark}});box-shadow:0 4rpx 16rpx {{themeColors.shadow}};">
+    <view class="app-bar-content" style="height:{{navBarHeight}}px;">
+      <view class="app-bar-menu" bindtap="onToggleSidebar">
+        <view class="menu-line"></view>
+        <view class="menu-line"></view>
+        <view class="menu-line"></view>
+      </view>
+      <text class="app-bar-title">{{currentTab === 'packet' ? '发包' : '账号管理'}}</text>
+    </view>
+  </view>
+  <!-- 导航栏占位 -->
+  <view style="height:{{statusBarHeight + navBarHeight}}px;flex-shrink:0;"></view>
+
+  <!-- ==================== 发包 Tab ==================== -->
+  <view class="tab-content" hidden="{{currentTab !== 'packet'}}">
+    <!-- 顶部：发包命令输入区 -->
+    <view class="section cmd-section" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+      <view class="section-header">
+        <text class="section-title" style="color:{{themeColors.text}};">📦 发包命令</text>
+        <text class="section-hint" style="color:{{themeColors.textLight}};">兼容My发包格式，退出小助手将中断。账号管理页面可添加账号</text>
+      </view>
+      <textarea
+        class="cmd-input"
+        style="background:{{themeColors.panelActive}};border-color:{{themeColors.inputBorder}};color:{{themeColors.text}};"
+        placeholder='{"id":42,"cmd":"XAL260327_gain","param":{}}'
+        value="{{cmdText}}"
+        bindinput="onCmdInput"
+        maxlength="-1"
+        auto-height="{{false}}"
+      />
+      <view class="cmd-actions">
+        <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onPasteCmd">📋 粘贴</view>
+        <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onClearCmd">🗑️ 清空</view>
+      </view>
+    </view>
+
+    <!-- 中间：账号列表（发包用，带选择和状态） -->
+    <view class="section account-section" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+      <view class="section-header">
+        <text class="section-title" style="color:{{themeColors.text}};">👤 账号列表 ({{accounts.length}})</text>
+        <view class="account-actions">
+          <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onSelectAll">{{allSelected ? '取消全选' : '全选'}}</view>
+        </view>
+      </view>
+
+      <scroll-view scroll-y class="account-list" wx:if="{{accounts.length > 0}}">
+        <view
+          class="account-item {{item.selected ? 'selected' : ''}} {{item.status === 'success' ? 'status-success' : ''}} {{item.status === 'fail' ? 'status-fail' : ''}} {{item.status === 'running' ? 'status-running' : ''}}"
+          wx:for="{{accounts}}"
+          wx:key="index"
+          style="border-bottom-color:{{themeColors.border}};"
+        >
+          <view class="account-check" bindtap="onToggleAccount" data-index="{{index}}">
+            <view class="checkbox {{item.selected ? 'checked' : ''}}" style="border-color:{{item.selected ? themeColors.primary : themeColors.border}};{{item.selected ? 'background:' + themeColors.panelActive : ''}}">
+              <text wx:if="{{item.selected}}" style="color:{{themeColors.primary}};">✓</text>
+            </view>
+          </view>
+          <view class="account-info" bindtap="onToggleAccount" data-index="{{index}}">
+            <text class="account-name" style="color:{{themeColors.text}};">{{item.account}}</text>
+            <text class="account-type" style="color:{{themeColors.textLight}};">{{item.login_type === 'nickname' ? '玩家名' : '多多号'}} | 角色:{{item.role_index === 'ALL' ? 'ALL' : item.role_index}}</text>
+          </view>
+          <view class="account-status">
+            <text hidden="{{item.status !== 'running'}}" class="status-text running">执行中...</text>
+            <text hidden="{{item.status !== 'success'}}" class="status-text success">✓ {{item.nickName || '成功'}}</text>
+            <text hidden="{{item.status !== 'fail'}}" class="status-text fail">✗ {{item.errorMsg || '失败'}}</text>
+            <text hidden="{{item.status !== 'waiting'}}" class="status-text waiting" style="color:{{themeColors.textLight}};">等待中</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="empty-tip" wx:else>
+        <text style="color:{{themeColors.textLight}};">暂无账号，请在「账号管理」中添加或导入</text>
+      </view>
+    </view>
+
+    <!-- 底部：执行按钮 + 日志 -->
+    <view class="section bottom-section">
+      <!-- 日志区域 -->
+      <view class="log-wrapper" hidden="{{logs.length === 0}}" style="background:{{themeColors.panelActive}};">
+        <view class="log-header" bindtap="onToggleLog" style="border-bottom-color:{{logExpanded ? themeColors.border : 'transparent'}};">
+          <text class="log-header-title" style="color:{{themeColors.text}};">📋 执行日志 ({{logs.length}})</text>
+          <text class="log-header-arrow {{logExpanded ? 'expanded' : ''}}" style="color:{{themeColors.textLight}};">▼</text>
+        </view>
+        <scroll-view
+          scroll-y
+          scroll-with-animation
+          class="log-area {{logExpanded ? 'log-expanded' : 'log-collapsed'}}"
+          scroll-into-view="{{logScrollId}}"
+          hidden="{{!logExpanded}}"
+        >
+          <view class="log-item" wx:for="{{logs}}" wx:key="index" id="log-{{index}}">
+            <text class="log-text" style="color:{{themeColors.textLight}};">{{item}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 执行按钮 -->
+      <view class="btn btn-primary btn-execute {{executing ? 'btn-disabled' : ''}}" style="background:linear-gradient(135deg, {{themeColors.primary}}, {{themeColors.primaryDark}});" bindtap="onExecute">
+        <text hidden="{{executing}}">执行发包</text>
+        <text hidden="{{!executing || !preQuerying}}">🔍 预查询中... 已发现{{totalCount}}个角色 ({{preQueryDone}}/{{preQueryTotal}})</text>
+        <text hidden="{{!executing || preQuerying}}">⏳ {{currentIndex}}/{{totalCount}} 角色完成，{{runningCount}}个执行中</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 账号管理 Tab ==================== -->
+  <view class="tab-content" hidden="{{currentTab !== 'accounts'}}">
+    <!-- 未登录状态：显示账号列表 -->
+    <block wx:if="{{!roleLoggedIn}}">
+      <view class="section account-manage-section" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <view class="section-header">
+          <text class="section-title" style="color:{{themeColors.text}};">👤 账号管理 ({{accounts.length}})</text>
+          <view class="account-actions">
+            <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onAddAccount">+ 添加</view>
+            <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onImportConfig">📂 导入</view>
+            <view class="btn btn-small btn-outline" style="border-color:{{themeColors.border}};color:#e74c3c;" bindtap="onClearAllAccounts">🗑️ 清空</view>
+          </view>
+        </view>
+
+        <scroll-view scroll-y class="account-manage-list" wx:if="{{accounts.length > 0}}">
+          <view
+            class="account-item account-item-clickable"
+            wx:for="{{accounts}}"
+            wx:key="index"
+            style="border-bottom-color:{{themeColors.border}};"
+            bindtap="onAccountTap"
+            data-index="{{index}}"
+          >
+            <view class="account-info" style="flex:1;">
+              <text class="account-name" style="color:{{themeColors.text}};">{{item.account}}</text>
+              <text class="account-type" style="color:{{themeColors.textLight}};">{{item.login_type === 'nickname' ? '玩家名' : '多多号'}} | 角色:{{item.role_index === 'ALL' ? 'ALL' : item.role_index}}</text>
+            </view>
+            <text class="account-arrow" style="color:{{themeColors.textLight}};">▶</text>
+            <view class="account-delete" style="color:{{themeColors.textLight}};" catchtap="onDeleteAccount" data-index="{{index}}">✕</view>
+          </view>
+        </scroll-view>
+
+        <view class="empty-tip" wx:else>
+          <text style="color:{{themeColors.textLight}};">暂无账号，点击"添加"或"导入"（支持json/txt/csv）</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 已登录状态：显示角色信息和亚比数据 -->
+    <block wx:if="{{roleLoggedIn}}">
+      <!-- 角色信息栏 -->
+      <view class="section role-info-section" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <view class="role-info-header">
+          <view class="role-info-left">
+            <view class="role-name-row">
+              <text class="role-nickname" style="color:{{themeColors.text}};">🎮 {{roleNickName}}</text>
+              <text class="role-xingbi" style="color:{{themeColors.primary}};">⭐ {{roleXingbi}}</text>
+            </view>
+            <text class="role-account" style="color:{{themeColors.textLight}};">{{roleAccountName}}</text>
+          </view>
+          <view class="btn btn-small btn-outline" style="border-color:#e74c3c;color:#e74c3c;" bindtap="onRoleLogout">断开</view>
+        </view>
+      </view>
+
+      <!-- 功能按钮 -->
+      <view class="section pet-actions-section" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <view class="pet-action-btns">
+          <view class="pet-action-btn {{petViewTab === 'bag' ? 'active' : ''}}" style="border-color:{{petViewTab === 'bag' ? themeColors.primary : themeColors.border}};color:{{petViewTab === 'bag' ? themeColors.primary : themeColors.text}};{{petViewTab === 'bag' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onQueryBagPets">🎒 背包亚比</view>
+          <view class="pet-action-btn {{petViewTab === 'egg' ? 'active' : ''}}" style="border-color:{{petViewTab === 'egg' ? themeColors.primary : themeColors.border}};color:{{petViewTab === 'egg' ? themeColors.primary : themeColors.text}};{{petViewTab === 'egg' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onQueryEggs">🥚 亚比蛋</view>
+          <view class="pet-action-btn {{petViewTab === 'house' ? 'active' : ''}}" style="border-color:{{petViewTab === 'house' ? themeColors.primary : themeColors.border}};color:{{petViewTab === 'house' ? themeColors.primary : themeColors.text}};{{petViewTab === 'house' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onQueryHousePets">🏠 仓库亚比</view>
+        </view>
+      </view>
+
+      <!-- 加载中 -->
+      <view class="section pet-loading" wx:if="{{petLoading}}" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <text style="color:{{themeColors.textLight}};">⏳ 正在查询...</text>
+      </view>
+
+      <!-- 亚比列表 -->
+      <view class="section pet-list-section" wx:if="{{!petLoading && petList.length > 0}}" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <view class="section-header">
+          <text class="section-title" style="color:{{themeColors.text}};">{{petViewTab === 'bag' ? '🎒 背包亚比' : petViewTab === 'egg' ? '🥚 亚比蛋' : '🏠 仓库亚比'}} ({{petViewTab === 'house' ? housePetTotal : petList.length}})</text>
+        </view>
+        <scroll-view scroll-y class="pet-list-scroll" bindscrolltolower="onHouseScrollToLower" lower-threshold="100">
+          <view class="pet-grid">
+            <view class="pet-card" wx:for="{{petList}}" wx:key="index" style="background:{{themeColors.panelActive}};" bindtap="onPetCardTap" data-name="{{item.name}}" data-raceid="{{item.raceId}}">
+              <text class="pet-card-name" style="color:{{themeColors.text}};">{{item.name || '未知'}}</text>
+              <text class="pet-card-id" style="color:{{themeColors.textLight}};">ID:{{item.raceId}}</text>
+            </view>
+          </view>
+          <!-- 仓库亚比触底加载提示 -->
+          <view class="load-more-tip" wx:if="{{petViewTab === 'house'}}">
+            <view class="loading-spinner" wx:if="{{houseLoadingMore}}">
+              <view class="spinner-dot"></view>
+              <view class="spinner-dot"></view>
+              <view class="spinner-dot"></view>
+            </view>
+            <text wx:if="{{houseLoadingMore}}" style="color:{{themeColors.textLight}};"> 加载中...</text>
+<text wx:elif="{{houseNoMore && petList.length > 0}}" style="color:{{themeColors.textLight}};">—— 已加载全部 {{housePetTotal}} 只 ——</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="section pet-empty" wx:if="{{!petLoading && petList.length === 0 && petViewTab}}" style="background:{{themeColors.panel}};box-shadow:0 2rpx 12rpx {{themeColors.shadow}};">
+        <text style="color:{{themeColors.textLight}};">暂无数据</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 亚比详情弹窗（使用hidden避免销毁父节点导致image加载报错） -->
+  <view class="modal-mask" hidden="{{!showPetDetail}}" bindtap="onClosePetDetail">
+    <view class="modal pet-detail-modal" catchtap="onModalTap" style="background:{{themeColors.panel}};box-shadow:0 8rpx 40rpx {{themeColors.shadow}};">
+      <view class="modal-title" style="color:{{themeColors.text}};">{{petDetailName}}</view>
+      <view class="pet-detail-body">
+        <view class="pet-detail-icon-wrapper" style="background:{{themeColors.panelActive}};">
+          <image
+            wx:if="{{showPetDetail && petDetailIconURL && !petDetailIconError}}"
+            class="pet-detail-icon"
+            src="{{petDetailIconURL}}"
+            mode="aspectFit"
+            binderror="onPetIconError"
+          />
+          <view wx:if="{{!petDetailIconURL || petDetailIconError}}" class="pet-detail-icon-fallback">
+            <text style="color:{{themeColors.textLight}};font-size:80rpx;">?</text>
+          </view>
+        </view>
+        <view class="pet-detail-info">
+          <text class="pet-detail-info-item" style="color:{{themeColors.textLight}};">ID: {{petDetailRaceId}}</text>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onClosePetDetail">关闭</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 角色选择弹窗 -->
+  <view class="modal-mask" wx:if="{{showRoleModal}}" bindtap="onCloseRoleModal">
+    <view class="modal" catchtap="onModalTap" style="background:{{themeColors.panel}};box-shadow:0 8rpx 40rpx {{themeColors.shadow}};">
+      <view class="modal-title" style="color:{{themeColors.text}};">选择角色登录</view>
+      <view class="modal-body">
+        <view wx:if="{{roleListLoading}}" class="role-loading">
+          <text style="color:{{themeColors.textLight}};">⏳ 正在查询角色列表...</text>
+        </view>
+        <view wx:elif="{{roleList.length === 0}}" class="role-loading">
+          <text style="color:{{themeColors.textLight}};">该账号下没有角色</text>
+        </view>
+        <scroll-view scroll-y class="role-list" wx:else>
+          <view
+            class="role-item"
+            wx:for="{{roleList}}"
+            wx:key="index"
+            style="border-bottom-color:{{themeColors.border}};"
+            bindtap="onSelectRole"
+            data-index="{{index}}"
+          >
+            <view class="role-item-info">
+              <text class="role-item-name" style="color:{{themeColors.text}};">{{item.nickName}}</text>
+              <text class="role-item-detail" style="color:{{themeColors.textLight}};">战力:{{item.battlePower}} | userId:{{item.userId}}</text>
+            </view>
+            <text class="role-item-arrow" style="color:{{themeColors.textLight}};">▶</text>
+          </view>
+        </scroll-view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onCloseRoleModal">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加账号弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddModal}}" bindtap="onCloseModal">
+    <view class="modal" catchtap="onModalTap" style="background:{{themeColors.panel}};box-shadow:0 8rpx 40rpx {{themeColors.shadow}};">
+      <view class="modal-title" style="color:{{themeColors.text}};">添加账号</view>
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label" style="color:{{themeColors.textLight}};">账号</text>
+          <input class="form-input" style="background:{{themeColors.panelActive}};border-color:{{themeColors.inputBorder}};color:{{themeColors.text}};" placeholder="多多号或玩家名" value="{{newAccount.account}}" bindinput="onNewAccountInput" data-field="account" />
+        </view>
+        <view class="form-item">
+          <text class="form-label" style="color:{{themeColors.textLight}};">密码</text>
+          <input class="form-input" style="background:{{themeColors.panelActive}};border-color:{{themeColors.inputBorder}};color:{{themeColors.text}};" placeholder="密码" password value="{{newAccount.password}}" bindinput="onNewAccountInput" data-field="password" />
+        </view>
+        <view class="form-item">
+          <text class="form-label" style="color:{{themeColors.textLight}};">登录方式</text>
+          <view class="form-radio">
+            <view class="radio-item {{newAccount.login_type !== 'nickname' ? 'active' : ''}}" style="border-color:{{newAccount.login_type !== 'nickname' ? themeColors.primary : themeColors.border}};color:{{newAccount.login_type !== 'nickname' ? themeColors.primary : themeColors.textLight}};{{newAccount.login_type !== 'nickname' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onNewAccountType" data-type="account">多多号</view>
+            <view class="radio-item {{newAccount.login_type === 'nickname' ? 'active' : ''}}" style="border-color:{{newAccount.login_type === 'nickname' ? themeColors.primary : themeColors.border}};color:{{newAccount.login_type === 'nickname' ? themeColors.primary : themeColors.textLight}};{{newAccount.login_type === 'nickname' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onNewAccountType" data-type="nickname">玩家名</view>
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="form-label" style="color:{{themeColors.textLight}};">角色索引</text>
+          <view class="form-radio">
+            <view class="radio-item {{newAccount.role_index === 'ALL' ? 'active' : ''}}" style="border-color:{{newAccount.role_index === 'ALL' ? themeColors.primary : themeColors.border}};color:{{newAccount.role_index === 'ALL' ? themeColors.primary : themeColors.textLight}};{{newAccount.role_index === 'ALL' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onRoleIndexType" data-type="ALL">ALL</view>
+            <view class="radio-item {{newAccount.role_index !== 'ALL' ? 'active' : ''}}" style="border-color:{{newAccount.role_index !== 'ALL' ? themeColors.primary : themeColors.border}};color:{{newAccount.role_index !== 'ALL' ? themeColors.primary : themeColors.textLight}};{{newAccount.role_index !== 'ALL' ? 'background:' + themeColors.panelActive : ''}}" bindtap="onRoleIndexType" data-type="number">指定</view>
+          </view>
+          <input wx:if="{{newAccount.role_index !== 'ALL'}}" class="form-input" style="background:{{themeColors.panelActive}};border-color:{{themeColors.inputBorder}};color:{{themeColors.text}};" type="number" placeholder="0" value="{{newAccount.role_index}}" bindinput="onNewAccountInput" data-field="role_index" />
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-outline" style="border-color:{{themeColors.border}};color:{{themeColors.primary}};" bindtap="onCloseModal">取消</view>
+        <view class="btn btn-primary" style="background:linear-gradient(135deg, {{themeColors.primary}}, {{themeColors.primaryDark}});" bindtap="onConfirmAdd">确认添加</view>
+      </view>
+    </view>
+  </view>
+
+</view>

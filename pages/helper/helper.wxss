@@ -1,0 +1,836 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 0 16rpx 16rpx 16rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 100%;
+  transition: background 0.3s;
+}
+
+/* 全局 box-sizing */
+.container, .container view, .container scroll-view, .container text, .container input, .container textarea {
+  box-sizing: border-box;
+}
+
+/* ========== Material Design AppBar ========== */
+.app-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.app-bar-content {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.app-bar-menu {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-left: -12rpx;
+  border-radius: 50%;
+  transition: background 0.2s;
+  gap: 6rpx;
+}
+
+.app-bar-menu:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.menu-line {
+  width: 32rpx;
+  height: 4rpx;
+  background: #fff;
+  border-radius: 2rpx;
+}
+
+/* ========== 侧边栏 ========== */
+.sidebar-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+.sidebar-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 400rpx;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 34rpx;
+  font-weight: bold;
+}
+
+.sidebar-menu {
+  flex: 1;
+  padding: 16rpx 0;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  font-size: 30rpx;
+  transition: background 0.2s;
+}
+
+.sidebar-item:active {
+  opacity: 0.7;
+}
+
+.sidebar-item.active {
+  font-weight: bold;
+  border-radius: 0 40rpx 40rpx 0;
+  margin-right: 24rpx;
+}
+
+.sidebar-icon {
+  margin-right: 20rpx;
+  font-size: 36rpx;
+}
+
+.sidebar-item-text {
+  font-size: 30rpx;
+}
+
+.sidebar-bottom {
+  border-top: 1rpx solid rgba(128, 128, 128, 0.2);
+  padding: 8rpx 0;
+  flex-shrink: 0;
+  padding-bottom: calc(8rpx + env(safe-area-inset-bottom));
+}
+
+.exit-item {
+  font-weight: 500;
+}
+
+.app-bar-title {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #ffffff;
+  margin-left: 8rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ========== 通用区块 ========== */
+.section {
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+}
+
+.section-hint {
+  font-size: 22rpx;
+  margin-top: 4rpx;
+  width: 100%;
+}
+
+/* ========== Tab内容区 ========== */
+.tab-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ========== 发包命令区 ========== */
+.cmd-section {
+  flex-shrink: 0;
+}
+
+.cmd-input {
+  width: 100%;
+  height: 25vh;
+  border: 2rpx solid;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 26rpx;
+  box-sizing: border-box;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.cmd-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+/* ========== 账号列表区 ========== */
+.account-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.account-manage-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.account-manage-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.account-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.account-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.account-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 12rpx;
+  border-bottom: 1rpx solid;
+  transition: background 0.2s;
+}
+
+.account-item.selected {
+  background: rgba(128, 128, 128, 0.06);
+}
+
+.account-item.status-running {
+  background: rgba(255, 193, 7, 0.08);
+}
+
+.account-item.status-success {
+  background: rgba(40, 180, 99, 0.08);
+}
+
+.account-item.status-fail {
+  background: rgba(231, 76, 60, 0.08);
+}
+
+.account-check {
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.account-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-name {
+  font-size: 28rpx;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-type {
+  font-size: 22rpx;
+}
+
+.account-status {
+  margin-left: 12rpx;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status-text {
+  font-size: 22rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.status-text.running { color: #e6a817; }
+.status-text.success { color: #28b463; }
+.status-text.fail { color: #e74c3c; }
+
+.account-delete {
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  padding: 8rpx;
+  flex-shrink: 0;
+}
+
+.empty-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  font-size: 26rpx;
+}
+
+/* ========== 底部区域 ========== */
+.bottom-section {
+  flex-shrink: 0;
+  margin-top: auto;
+  margin-bottom: 0;
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ========== 日志区域 ========== */
+.log-wrapper {
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid transparent;
+  transition: border-color 0.2s;
+}
+
+.log-header-title {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.log-header-arrow {
+  font-size: 22rpx;
+  transition: transform 0.3s;
+  display: inline-block;
+}
+
+.log-header-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.log-area {
+  padding: 12rpx;
+  font-size: 22rpx;
+  width: 100%;
+}
+
+.log-expanded {
+  height: 360rpx;
+}
+
+.log-collapsed {
+  height: 0;
+}
+
+.log-item {
+  padding: 4rpx 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.log-text {
+  font-size: 22rpx;
+  word-break: break-all;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ========== 按钮 ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 24rpx;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  transition: all 0.2s;
+}
+
+.btn-small {
+  padding: 8rpx 16rpx;
+  font-size: 24rpx;
+}
+
+.btn-outline {
+  border: 2rpx solid;
+  background: transparent;
+}
+
+.btn-outline:active {
+  opacity: 0.7;
+}
+
+.btn-primary {
+  color: #fff;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+.btn-primary:active {
+  opacity: 0.85;
+}
+
+.btn-execute {
+  width: 100%;
+  height: 88rpx;
+  font-size: 32rpx;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+}
+
+.btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ========== 弹窗 ========== */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal {
+  width: 85%;
+  border-radius: 20rpx;
+  padding: 32rpx;
+  transition: background 0.3s;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.modal-body {
+  margin-bottom: 32rpx;
+}
+
+.form-item {
+  margin-bottom: 24rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  height: 72rpx;
+  border: 2rpx solid;
+  border-radius: 12rpx;
+  padding: 0 16rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.form-radio {
+  display: flex;
+  gap: 16rpx;
+}
+
+.radio-item {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx;
+  border: 2rpx solid;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  transition: all 0.2s;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 24rpx;
+}
+
+.modal-footer .btn {
+  flex: 1;
+  height: 72rpx;
+}
+
+/* ========== 账号管理 - 可点击账号项 ========== */
+.account-item-clickable:active {
+  opacity: 0.7;
+}
+
+.account-arrow {
+  margin-left: 8rpx;
+  margin-right: 8rpx;
+  font-size: 20rpx;
+  flex-shrink: 0;
+}
+
+/* ========== 角色选择弹窗 ========== */
+.role-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  font-size: 28rpx;
+}
+
+.role-list {
+  max-height: 60vh;
+}
+
+.role-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 16rpx;
+  border-bottom: 1rpx solid;
+  transition: background 0.2s;
+}
+
+.role-item:active {
+  opacity: 0.7;
+}
+
+.role-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.role-item-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  display: block;
+}
+
+.role-item-detail {
+  font-size: 22rpx;
+  display: block;
+  margin-top: 4rpx;
+}
+
+.role-item-arrow {
+  font-size: 20rpx;
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
+
+/* ========== 角色信息栏 ========== */
+.role-info-section {
+  flex-shrink: 0;
+}
+
+.role-info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.role-info-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.role-nickname {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.role-name-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.role-xingbi {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.role-account {
+  font-size: 22rpx;
+  display: block;
+  margin-top: 4rpx;
+}
+
+/* ========== 亚比功能按钮 ========== */
+.pet-actions-section {
+  flex-shrink: 0;
+}
+
+.pet-action-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.pet-action-btn {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 8rpx;
+  border: 2rpx solid;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  transition: all 0.2s;
+}
+
+.pet-action-btn:active {
+  opacity: 0.7;
+}
+
+.pet-action-btn.active {
+  font-weight: bold;
+}
+
+/* ========== 亚比列表 ========== */
+.pet-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  font-size: 28rpx;
+}
+
+.pet-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  font-size: 26rpx;
+}
+
+.pet-list-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pet-list-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.pet-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  padding: 4rpx 0;
+}
+
+.pet-card {
+  width: calc((100% - 24rpx) / 3);
+  padding: 16rpx 12rpx;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.pet-card-name {
+  font-size: 24rpx;
+  font-weight: 500;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: block;
+}
+
+.pet-card-id {
+  font-size: 20rpx;
+}
+
+/* ========== 仓库分页 ========== */
+.load-more-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0;
+  font-size: 24rpx;
+  gap: 8rpx;
+}
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.spinner-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #999;
+  animation: dotBounce 1.2s infinite ease-in-out;
+}
+
+.spinner-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.spinner-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.spinner-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.pet-pager {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.pet-page-text {
+  font-size: 24rpx;
+}
+
+/* ========== 亚比卡片可点击 ========== */
+.pet-card {
+  transition: opacity 0.2s;
+}
+
+.pet-card:active {
+  opacity: 0.7;
+}
+
+/* ========== 亚比详情弹窗 ========== */
+.pet-detail-modal {
+  width: 75%;
+}
+
+.pet-detail-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.pet-detail-icon-wrapper {
+  width: 400rpx;
+  height: 400rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+
+.pet-detail-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.pet-detail-icon-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.pet-detail-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.pet-detail-info-item {
+  font-size: 26rpx;
+}

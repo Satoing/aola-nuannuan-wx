@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/helper/helper"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#EE6B8A",
+    "navigationBarTitleText": "奥拉暖暖",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F8EBF0",
+    "pageOrientation": "landscape",
+    "navigationStyle": "custom"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,318 @@
+<!--pages/index/index.wxml - 奥拉暖暖换装主页面-->
+<view class="container" style="background-color:{{themeColors.bg}}">
+  <!-- 加载中遮罩 -->
+  <view class="loading-overlay" hidden="{{!configLoading}}" style="background:{{themeColors.bg}}">
+    <view class="loading-box">
+      <view class="loading-spinner" style="border-color:{{themeColors.spinnerBg}};border-top-color:{{themeColors.spinner}}"></view>
+      <text class="loading-text" style="color:{{themeColors.primaryDark}}">正在加载服装数据...</text>
+    </view>
+  </view>
+
+  <!-- Canvas 背景层（放在三栏布局之前，确保在最底层） -->
+  <view class="canvas-wrapper" hidden="{{configLoading || dialogVisible}}">
+    <canvas type="2d" id="avatarCanvas" class="avatar-canvas"
+            style="width:{{canvasWidth}}px;height:{{canvasHeight}}px;"></canvas>
+    <!-- 加载中指示 -->
+    <view class="parts-loading" wx:if="{{partsLoading}}">
+      <view class="loading-spinner small"></view>
+    </view>
+  </view>
+
+  <!-- 离屏截图 Canvas（不可见，用于透明背景截图） -->
+  <canvas type="2d" id="screenshotCanvas" class="screenshot-canvas"
+          style="width:{{screenshotWidth}}px;height:{{screenshotHeight}}px;"></canvas>
+
+  <!-- 三栏布局（hidden控制避免parent not found，全屏时也hidden保留滚动位置） -->
+  <view class="main-layout" hidden="{{configLoading || fullscreen}}">
+    <!-- 左侧分类栏 -->
+    <scroll-view class="left-panel" scroll-y enhanced show-scrollbar="{{false}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd" style="background:{{themeColors.leftPanel}}">
+      <view class="cat-item {{currentCategory === item.catId ? 'cat-active' : ''}}"
+            wx:for="{{categoryList}}" wx:key="catId"
+            data-cat="{{item.catId}}" bindtap="onCategoryTap"
+            style="{{currentCategory === item.catId ? 'background:' + themeColors.catActive : ''}}">
+        <view class="cat-accent" wx:if="{{currentCategory === item.catId}}" style="background:{{themeColors.catAccent}}"></view>
+        <view class="cat-content">
+          <text class="cat-pinyin">{{item.pinyin}}</text>
+          <text class="cat-name" style="color:{{currentCategory === item.catId ? themeColors.primaryDark : themeColors.text}}">{{item.name}}</text>
+          <text class="cat-count" style="color:{{themeColors.textLight}}">{{item.count}}</text>
+        </view>
+      </view>
+      <!-- 小助手入口 -->
+      <view class="cat-item cat-helper" bindtap="onHelperTap" style="border-top:2rpx solid {{themeColors.border}}">
+        <view class="cat-content">
+          <text class="cat-name" style="color:{{themeColors.accent}}">助手</text>
+          <text class="cat-count" style="color:{{themeColors.textLight}}">工具</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 中间角色展示区（占位，透明，支持左右滑动手势） -->
+    <view class="center-panel" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd"></view>
+
+    <!-- 右侧服装面板 -->
+    <view class="right-panel {{rightPanelVisible === false ? 'panel-hidden' : ''}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd" style="background:{{themeColors.rightPanel}};border-left-color:{{themeColors.border}}">
+      <!-- 搜索栏（配色模式下隐藏） -->
+      <view class="search-bar" hidden="{{currentCategory === 13}}" style="background:{{themeColors.panel}};border-bottom-color:{{themeColors.border}}">
+        <input class="search-input" placeholder="输入套装名称"
+               value="{{searchText}}" bindinput="onSearchInput"
+               confirm-type="search" bindconfirm="onSearchConfirm"
+               style="background:{{themeColors.card}};border-color:{{themeColors.inputBorder}};color:{{themeColors.text}}" />
+        <view class="search-btn" bindtap="onSearchConfirm" style="background:{{themeColors.btnPrimary}}">搜 索</view>
+      </view>
+
+      <!-- 配色方案面板（用 wx:if 延迟创建，避免初始化时 17 个主题卡片 ~255 个节点同时创建） -->
+      <scroll-view class="cloth-scroll" scroll-y enhanced show-scrollbar="{{false}}" wx:if="{{currentCategory === 13}}"
+                    scroll-top="{{scrollTop}}">
+        <view class="theme-list">
+          <view class="theme-card {{currentThemeId === item.id ? 'theme-active' : ''}}"
+                wx:for="{{themeSchemes}}" wx:key="id"
+                data-theme-id="{{item.id}}" bindtap="onThemeTap"
+                style="background:{{item.colors.card}};border-color:{{currentThemeId === item.id ? item.colors.primary : 'transparent'}}">
+            <view class="theme-header">
+              <text class="theme-name" style="color:{{item.colors.text}}">{{item.name}}</text>
+              <text class="theme-desc" style="color:{{item.colors.textLight}}">{{item.desc}}</text>
+              <view class="theme-check" wx:if="{{currentThemeId === item.id}}" style="background:{{item.colors.primary}}">✓</view>
+            </view>
+            <view class="theme-preview">
+              <view class="theme-swatch theme-swatch-large" style="background:{{item.colors.primary}}"></view>
+              <view class="theme-swatch theme-swatch-large" style="background:{{item.colors.primaryDark}}"></view>
+              <view class="theme-swatch theme-swatch-large" style="background:{{item.colors.secondary}}"></view>
+              <view class="theme-swatch" style="background:{{item.colors.accent}}"></view>
+              <view class="theme-swatch" style="background:{{item.colors.bg}};border:1rpx solid {{item.colors.border}}"></view>
+              <view class="theme-swatch" style="background:{{item.colors.panel}};border:1rpx solid {{item.colors.border}}"></view>
+              <view class="theme-swatch" style="background:{{item.colors.text}}"></view>
+              <view class="theme-swatch" style="background:{{item.colors.textLight}}"></view>
+            </view>
+            <view class="theme-bar-preview">
+              <view class="theme-bar-item" wx:for="{{item.colors.btnGroup}}" wx:key="*this" wx:for-item="btnColor"
+                    style="background:{{btnColor}}"></view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 服装/套装列表（非配色模式） -->
+      <scroll-view class="cloth-scroll" scroll-y enhanced show-scrollbar="{{false}}" hidden="{{currentCategory === 13}}"
+                    scroll-top="{{scrollTop}}">
+        <!-- 套装列表 -->
+        <view hidden="{{currentCategory !== 0}}">
+          <view class="cloth-grid">
+            <view class="cloth-card {{item.worn ? 'card-selected' : ''}}"
+                  wx:for="{{filteredSuits}}" wx:key="suitId"
+                  data-suit-id="{{item.suitId}}" bindtap="onSuitTap"
+                  style="background:{{item.worn ? themeColors.cardSelected : themeColors.card}};border-color:{{item.worn ? themeColors.primary : 'transparent'}};box-shadow:0 1rpx 4rpx {{themeColors.shadow}}">
+              <image class="cloth-thumb" src="{{item.thumbUrl}}" mode="aspectFit" lazy-load style="background:{{themeColors.thumbBg}}"></image>
+              <view class="cloth-val-tag" wx:if="{{item.totalVal > 0}}" style="background:{{themeColors.tag}}">{{item.totalVal}}</view>
+              <text class="cloth-name" style="color:{{themeColors.clothName}}">{{item.name}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 当前穿戴列表 -->
+        <view hidden="{{currentCategory !== 12}}">
+          <view class="cloth-grid">
+            <view class="cloth-card card-selected"
+                  wx:for="{{currentWornItems}}" wx:key="clothID"
+                  data-cloth-id="{{item.clothID}}" bindtap="onClothTap"
+                  style="background:{{themeColors.cardSelected}};border-color:{{themeColors.primary}};box-shadow:0 1rpx 4rpx {{themeColors.shadow}}">
+              <image class="cloth-thumb" src="{{item.thumbUrl}}" mode="aspectFit" lazy-load style="background:{{themeColors.thumbBg}}"></image>
+              <view class="cloth-val-tag" wx:if="{{item.clothVal > 0}}" style="background:{{themeColors.tag}}">{{item.clothVal}}</view>
+              <text class="cloth-name" style="color:{{themeColors.clothName}}">{{item.name}}</text>
+            </view>
+          </view>
+          <view class="empty-hint" wx:if="{{currentWornItems.length === 0}}">
+            <text style="color:{{themeColors.textLight}}">还没有穿戴任何服装哦~</text>
+          </view>
+        </view>
+
+        <!-- 普通服装列表 -->
+        <view hidden="{{currentCategory === 0 || currentCategory === 12 || currentCategory === 13}}">
+          <view class="cloth-grid">
+            <view class="cloth-card {{item.worn ? 'card-selected' : ''}}"
+                  wx:for="{{filteredItems}}" wx:key="clothID"
+                  data-cloth-id="{{item.clothID}}" bindtap="onClothTap"
+                  style="background:{{item.worn ? themeColors.cardSelected : themeColors.card}};border-color:{{item.worn ? themeColors.primary : 'transparent'}};box-shadow:0 1rpx 4rpx {{themeColors.shadow}}">
+              <image class="cloth-thumb" src="{{item.thumbUrl}}" mode="aspectFit" lazy-load style="background:{{themeColors.thumbBg}}"></image>
+              <view class="cloth-val-tag" wx:if="{{item.clothVal > 0}}" style="background:{{themeColors.tag}}">{{item.clothVal}}</view>
+              <text class="cloth-name" style="color:{{themeColors.clothName}}">{{item.name}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部：时尚值 + 操作栏（同一行） -->
+      <view class="right-bottom-bar" style="background:{{themeColors.panelActive}};border-top-color:{{themeColors.border}}">
+        <view class="fashion-bar">
+          <text class="fashion-label" style="color:{{themeColors.textLight}}">时尚值</text>
+          <text class="fashion-value" style="color:{{themeColors.accent}}">{{fashionValue}}</text>
+        </view>
+        <view class="action-bar">
+          <view class="action-btn btn-fullscreen" bindtap="onToggleFullscreen" style="background:{{themeColors.btnGroup[0]}}">全屏</view>
+          <view class="action-btn btn-reset" bindtap="onReset" style="background:{{themeColors.btnGroup[1]}}">重置</view>
+          <view class="action-btn btn-save" bindtap="onSave" style="background:{{themeColors.btnGroup[2]}}">保存</view>
+          <view class="action-btn btn-load" bindtap="onShowLoad" style="background:{{themeColors.btnGroup[3]}}">加载</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全屏模式展示区（支持手势缩放和拖动） -->
+  <view class="fullscreen-panel" hidden="{{configLoading || !fullscreen}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd">
+  </view>
+
+  <!-- 全屏模式浮动控件（使用 cover-view 覆盖原生 canvas） -->
+  <cover-view class="fullscreen-toolbar" wx:if="{{fullscreen && !dialogVisible}}">
+    <cover-view class="fullscreen-exit-btn" bindtap="onExitFullscreen">✕</cover-view>
+    <cover-view class="fullscreen-fashion" style="background-color:{{themeColors.modelBg}}">
+      <cover-view class="fullscreen-fashion-label" style="color:{{themeColors.textLight}}">时尚值</cover-view>
+      <cover-view class="fullscreen-fashion-value" style="color:{{themeColors.accent}}">{{fashionValue}}</cover-view>
+    </cover-view>
+  </cover-view>
+
+  <!-- 全屏模式 - 部件调色折叠栏（左上角） -->
+  <cover-view class="tint-toggle-btn" wx:if="{{fullscreen && !dialogVisible}}" bindtap="onTintDrawerToggle">
+    <cover-image class="tint-toggle-icon" src="/images/color-icon.png"></cover-image>
+  </cover-view>
+
+  <!-- 全屏模式 - 部件条（展开时显示，cover-view 覆盖 canvas） -->
+  <cover-view class="tint-parts-bar" wx:if="{{fullscreen && !dialogVisible && tintDrawerOpen}}">
+    <cover-view class="tint-part-item {{tintSelectedClothID === item.clothID ? 'tint-part-active' : ''}}"
+                wx:for="{{tintParts}}" wx:key="clothID"
+                data-clothid="{{item.clothID}}" bindtap="onTintPartTap"
+                style="background-color:{{tintSelectedClothID === item.clothID ? themeColors.primary : 'rgba(80,55,63,0.55)'}}">
+      <cover-image class="tint-part-thumb" src="{{item.thumbUrl}}"></cover-image>
+      <cover-view class="tint-part-dot" wx:if="{{item.hasOverlay}}" style="background-color:{{item.overlayColor}}"></cover-view>
+    </cover-view>
+    <cover-view class="tint-clear-btn" bindtap="onTintClearAll">
+      <cover-view class="tint-clear-label">清除</cover-view>
+    </cover-view>
+  </cover-view>
+
+  <!-- 全屏模式 - 调色板弹出面板（普通 view，通过高 z-index 覆盖） -->
+  <view class="tint-picker-panel" wx:if="{{fullscreen && !dialogVisible && tintPickerVisible}}" catchtouchmove="noop">
+    <view class="tint-picker-header">
+      <text class="tint-picker-title" style="color:{{themeColors.text}}">部件调色 · {{tintSelectedLabel}}</text>
+      <view class="tint-picker-close" bindtap="onTintRemove" style="color:{{themeColors.accent}}">移除蒙版</view>
+    </view>
+    <!-- 颜色网格 -->
+    <view class="tint-color-grid">
+      <view class="tint-color-cell {{tintCurrentColor === item ? 'tint-color-active' : ''}}"
+            wx:for="{{tintPalette}}" wx:key="*this"
+            data-color="{{item}}" bindtap="onTintColorPick"
+            style="background:{{item}};{{item === '#FFFFFF' || item === '#FFFAF0' || item === '#F5F5DC' || item === '#FFFF00' || item === '#F0E68C' ? 'border:1rpx solid #ccc;' : ''}}">
+        <view class="tint-color-check" wx:if="{{tintCurrentColor === item}}">✓</view>
+      </view>
+    </view>
+    <!-- 透明度滑块 -->
+    <view class="tint-opacity-row">
+      <text class="tint-opacity-label" style="color:{{themeColors.textLight}}">透明度</text>
+      <slider class="tint-opacity-slider" min="0" max="100" value="{{tintCurrentOpacity}}"
+              activeColor="{{themeColors.primary}}" backgroundColor="{{themeColors.border}}"
+              block-size="14" bindchanging="onTintOpacityChanging" bindchange="onTintOpacityChange" />
+      <text class="tint-opacity-val" style="color:{{themeColors.text}}">{{tintCurrentOpacity}}%</text>
+    </view>
+    <!-- 预览色块 -->
+    <view class="tint-preview-row">
+      <view class="tint-preview-swatch" style="background:{{tintCurrentColor}};opacity:{{tintCurrentOpacity / 100}}"></view>
+      <text class="tint-preview-hex" style="color:{{themeColors.textLight}}">{{tintCurrentColor}} · {{tintCurrentOpacity}}%</text>
+    </view>
+  </view>
+
+  <!-- 全屏模式截图按钮（右下角） -->
+  <cover-view class="fullscreen-screenshot-btn" wx:if="{{fullscreen && !dialogVisible}}" bindtap="onScreenshot">
+    <cover-image class="screenshot-icon" src="/images/screenshot.png"></cover-image>
+  </cover-view>
+
+  <!-- 浮动控制按钮（使用 cover-view 覆盖原生 canvas，全屏时隐藏） -->
+  <cover-view class="model-switch" wx:if="{{!configLoading && !dialogVisible && !fullscreen}}" style="left:75rpx;right:{{rightPanelVisible !== false ? '300rpx' : '0'}}">
+    <cover-view class="model-btn-group" style="background-color:{{themeColors.modelBg}}">
+      <cover-view class="model-btn {{model === 0 ? 'model-active' : ''}}" bindtap="onModelSwitch" data-model="0" style="{{model === 0 ? 'background-color:' + themeColors.modelActive + ';color:#FFF' : 'color:' + themeColors.modelText}}">旧人模</cover-view>
+      <cover-view class="model-btn {{model === 1 ? 'model-active' : ''}}" bindtap="onModelSwitch" data-model="1" style="{{model === 1 ? 'background-color:' + themeColors.modelActive + ';color:#FFF' : 'color:' + themeColors.modelText}}">新男模</cover-view>
+      <cover-view class="model-btn {{model === 2 ? 'model-active' : ''}}" bindtap="onModelSwitch" data-model="2" style="{{model === 2 ? 'background-color:' + themeColors.modelActive + ';color:#FFF' : 'color:' + themeColors.modelText}}">新女模</cover-view>
+    </cover-view>
+  </cover-view>
+
+
+  <!-- 保存/加载弹窗 -->
+  <view class="dialog-mask" wx:if="{{dialogVisible}}" bindtap="onDialogClose">
+    <view class="dialog-box {{dialogMode === 'load' ? 'dialog-load' : ''}}" catchtap="onDialogBoxTap">
+      <text class="dialog-title">{{dialogTitle}}</text>
+
+      <!-- 保存结果 -->
+      <block wx:if="{{dialogMode === 'saveResult'}}">
+        <view class="dialog-content">
+          <text class="dialog-label">保存成功！分享口令：</text>
+          <view class="token-display">
+            <text class="token-text" selectable>{{savedToken}}</text>
+          </view>
+          <view class="dialog-btns">
+            <view class="dialog-btn btn-copy" bindtap="onCopyToken">复制口令</view>
+            <button class="dialog-btn btn-share" open-type="share">分享好友</button>
+            <view class="dialog-btn btn-close" bindtap="onDialogClose">关闭</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 加载弹窗 -->
+      <block wx:elif="{{dialogMode === 'load'}}">
+        <view class="dialog-content">
+          <view class="load-search-row">
+            <input class="load-search-input" placeholder="输入口令或编号"
+                   value="{{loadInput}}" bindinput="onLoadInput"
+                   confirm-type="done" bindconfirm="onLoadConfirm" />
+            <view class="load-menu-btn" bindtap="onPasteToken">
+              <text class="load-menu-icon">≡</text>
+            </view>
+          </view>
+          <!-- 已保存方案列表 -->
+          <scroll-view class="load-outfit-scroll" scroll-y>
+            <view class="load-outfit-item {{outfitSelectedIdx === index ? 'load-outfit-active' : ''}}"
+                  wx:for="{{savedOutfits}}" wx:key="index"
+                  data-index="{{index}}" bindtap="onOutfitDoubleTap">
+              <view class="load-outfit-info">
+              <view class="load-outfit-title">
+                  <text class="load-outfit-code">#{{index + 1}}</text>
+                  <text class="load-outfit-name">{{item.name || '未命名方案'}}</text>
+                </view>
+                <text class="load-outfit-meta">{{item.modelName}}　　时尚值:{{item.fashionValue}}</text>
+              </view>
+              <view class="load-outfit-tool" data-index="{{index}}" catchtap="onOutfitMenuTap">
+                <text class="load-outfit-tool-icon">🔧</text>
+              </view>
+              <!-- 操作菜单 -->
+              <view class="load-outfit-menu" wx:if="{{outfitMenuIdx === index}}" catchtap="noop">
+                <view class="load-outfit-menu-item" data-index="{{index}}" catchtap="onOutfitRename">命名</view>
+                <view class="load-outfit-menu-item danger" data-index="{{index}}" catchtap="onOutfitDelete">删除</view>
+                <view class="load-outfit-menu-item" data-index="{{index}}" catchtap="onOutfitCopyToken">复制口令</view>
+              </view>
+            </view>
+            <view class="load-empty" wx:if="{{savedOutfits.length === 0}}">
+              <text>暂无已保存的方案</text>
+            </view>
+          </scroll-view>
+          <view class="load-hint">
+            <text>双击方案即可应用，口令可以分享给好友哦~</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 保存弹窗（输入名称） -->
+      <block wx:elif="{{dialogMode === 'save'}}">
+        <view class="dialog-content">
+          <text class="dialog-label">为当前装扮命名（可选）：</text>
+          <input class="dialog-input" placeholder="输入方案名称"
+                 value="{{saveNameInput}}" bindinput="onSaveNameInput" />
+          <view class="dialog-btns">
+            <view class="dialog-btn btn-confirm" bindtap="onSaveConfirm">保存</view>
+            <view class="dialog-btn btn-close" bindtap="onDialogClose">取消</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- Toast 提示 -->
+  <view class="toast {{toastVisible ? 'toast-show' : ''}}" wx:if="{{toastText}}" style="background:{{themeColors.toast}}">>
+    <text>{{toastText}}</text>
+  </view>
+</view>
